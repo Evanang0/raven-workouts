@@ -1,0 +1,7 @@
+{
+  "name": "raven-workouts",
+  "private": true,
+  "type": "module",
+  "description": "Not needed to run the app. Only here so `npm test` can run the logic tests with Node.",
+  "scripts": { "test": "node --test tests/" }
+}
