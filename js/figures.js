@@ -91,6 +91,30 @@ const POSES = {
       { h: [81, 56], n: [74, 60], p: [46, 62], e1: [88, 59], w1: [102, 58], k1: [24, 61], a1: [2, 60], e2: [74, 74], w2: [74, 88], k2: [46, 86], a2: [24, 88] },
     ],
   },
+  // warm-up / cool-down
+  breathing: {
+    props: [{ t: 'mat' }],
+    frames: [{ h: [14, 84], n: [22, 86], p: [50, 86], k1: [64, 68], a1: [74, 88], e1: [34, 80], w1: [42, 81] }],
+  },
+  cat_cow: {
+    props: [{ t: 'mat' }],
+    frames: [
+      { h: [80, 69], n: [74, 61], c: [60, 44], p: [46, 62], e1: [74, 75], w1: [74, 88], k1: [46, 86], a1: [24, 88] },
+      { h: [82, 53], n: [74, 60], c: [60, 72], p: [46, 62], e1: [74, 75], w1: [74, 88], k1: [46, 86], a1: [24, 88] },
+    ],
+  },
+  childs_pose: {
+    props: [{ t: 'mat' }],
+    frames: [{ h: [66, 84], n: [59, 84], c: [44, 72], p: [32, 78], k1: [50, 88], a1: [30, 89], e1: [74, 86], w1: [90, 88] }],
+  },
+  figure_four: {
+    props: [{ t: 'mat' }],
+    frames: [{ h: [14, 84], n: [22, 86], p: [50, 86], k2: [64, 68], a2: [74, 88], k1: [52, 64], a1: [65, 66], e1: [36, 76], w1: [52, 70] }],
+  },
+  doorway_stretch: {
+    props: [{ t: 'rect', x: 52, y: 4, w: 5, h: 86 }],
+    frames: [{ h: [72, 14], n: [70, 22], p: [70, 50], k1: [74, 70], a1: [77, 90], t1: [84, 90], k2: [66, 70], a2: [62, 89], t2: [68, 90], e1: [58, 23], w1: [58, 9] }],
+  },
   bike: {
     props: [{ t: 'bike' }],
     frames: [
@@ -133,7 +157,8 @@ function frameSVG(f, props) {
   let s = back;
   if (f.e2) s += line('limb far', f.n, f.e2, f.w2);
   if (f.k2) s += line('limb far', f.p, f.k2, f.a2, f.t2);
-  s += line('limb', f.n, f.p);
+  // torso: straight, or curved through control point c (rounded / arched back)
+  s += f.c ? `<path class="limb" d="M${f.n} Q${f.c} ${f.p}"/>` : line('limb', f.n, f.p);
   if (f.k1) s += line('limb', f.p, f.k1, f.a1, f.t1);
   if (f.e1) s += line('limb', f.n, f.e1, f.w1);
   s += `<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="5.5"/>`;
@@ -152,6 +177,10 @@ export function figureSVG(id) {
   const top = Math.max(0, Math.min(...ys) - 9);
   const ay = Math.round((top + 92) / 2);
   const g = (f, x0) => `<g transform="translate(${x0 + dx},0)">${frameSVG(f, def.props)}</g>`;
+  if (def.frames.length === 1) {
+    return `<svg class="fig one" viewBox="0 ${top} 120 ${94 - top}" role="img" aria-label="Position">
+      <line class="floor" x1="0" y1="90.5" x2="120" y2="90.5"/>${g(def.frames[0], 0)}</svg>`;
+  }
   return `<svg class="fig" viewBox="0 ${top} 250 ${94 - top}" role="img" aria-label="Start and end position">
     <line class="floor" x1="0" y1="90.5" x2="120" y2="90.5"/><line class="floor" x1="130" y1="90.5" x2="250" y2="90.5"/>
     ${g(def.frames[0], 0)}

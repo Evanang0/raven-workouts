@@ -20,17 +20,76 @@ export const PROGRAM = {
     B: { name: 'Session B', exercises: ['kb_deadlift', 'db_ohp_seated', 'hip_thrust', 'prone_yt', 'side_plank_knees', 'bird_dog'], bike: 'bike_intervals' },
   },
 
+  // Warm-up and cool-down are checklists. Each item: short detail, picture (fig), steps, stop if, demo search.
   warmup: [
-    { name: 'Bike, easy', detail: '4 min, relaxed pace. You should be able to chat comfortably.' },
-    { name: '360° breathing', detail: '5 slow breaths lying on your back, knees bent. Breathe in so ribs and belly widen all around and the pelvic floor gently relaxes. Breathe out and feel the pelvic floor and deep belly gently lift and draw in, like zipping up tight jeans.' },
-    { name: 'Cat–cow', detail: '6 slow reps on hands and knees.' },
-    { name: 'Glute bridge, bodyweight', detail: '8 slow reps.' },
+    {
+      name: '360° breathing', detail: '5 slow breaths', fig: 'breathing',
+      steps: [
+        'Lie on your back, knees bent, feet flat. One hand on your belly, one on your lower ribs.',
+        'Breathe in through your nose: let your ribs and belly widen in all directions (front, sides and back) and let the pelvic floor gently relax.',
+        'Breathe out slowly through pursed lips: feel the pelvic floor and deep belly gently lift and draw in, like zipping up tight jeans.',
+        'Repeat for 5 slow breaths. Nothing should feel forced.',
+      ],
+      stopIf: 'You feel dizzy: breathe normally for a moment.',
+      video: '360 breathing postpartum pelvic floor connection',
+    },
+    {
+      name: 'Cat–cow', detail: '6 slow reps', fig: 'cat_cow',
+      steps: [
+        'On hands and knees: hands under shoulders, knees under hips.',
+        'Breathe out and round your back up toward the ceiling, chin toward your chest (cat).',
+        'Breathe in and let your belly sink gently while you lift your chest and look slightly forward (cow).',
+        'Move slowly between the two, 6 times each way.',
+      ],
+      stopIf: 'Wrist or back pain: make the movement smaller, or rest on your forearms.',
+      video: 'cat cow stretch beginner',
+    },
+    {
+      name: 'Glute bridge, bodyweight', detail: '8 slow reps', fig: 'glute_bridge',
+      steps: [
+        'Lie on your back, knees bent, feet flat and hip-width apart, arms by your sides.',
+        'Breathe out, press through your heels and lift your hips until shoulders, hips and knees are in a line.',
+        'Lower slowly. 8 easy reps, just to wake the glutes up.',
+      ],
+      stopIf: 'Low back pain (not just effort).',
+      video: 'glute bridge beginner form',
+    },
   ],
 
   cooldown: [
-    { name: "Child's pose", detail: '30 s' },
-    { name: 'Lying figure-4 hip stretch', detail: '30 s per side' },
-    { name: 'Doorway chest stretch', detail: '30 s' },
+    {
+      name: "Child's pose", detail: '30 s', fig: 'childs_pose',
+      steps: [
+        'Kneel on the mat, big toes touching, knees as wide apart as feels comfortable.',
+        'Sit your hips back toward your heels.',
+        'Walk your hands forward and rest your forehead on the floor or a cushion.',
+        'Breathe slowly into your back for 30 seconds.',
+      ],
+      stopIf: 'Knee pain: put a pillow between heels and bum, or skip it.',
+      video: 'childs pose beginner',
+    },
+    {
+      name: 'Lying figure-4 hip stretch', detail: '30 s each side', fig: 'figure_four',
+      steps: [
+        'Lie on your back, knees bent, feet flat.',
+        'Cross your right ankle over your left knee and let the right knee fall open.',
+        'For more stretch, lift the left foot off the floor and gently pull the left thigh toward you.',
+        'Hold 30 seconds, breathing slowly, then switch sides.',
+      ],
+      stopIf: 'Pain in the hip or knee. A stretch is fine, pain is not.',
+      video: 'lying figure 4 stretch',
+    },
+    {
+      name: 'Doorway chest stretch', detail: '30 s each side', fig: 'doorway_stretch',
+      steps: [
+        'Stand in a doorway. Put your forearm on the door frame, elbow at shoulder height.',
+        'Step forward gently with the same-side foot until you feel a stretch across the chest and the front of the shoulder.',
+        "Keep your ribs down and don't arch your back.",
+        'Hold 30 seconds, then switch sides.',
+      ],
+      stopIf: 'Tingling in the arm or hand, or pain in the shoulder.',
+      video: 'doorway chest stretch',
+    },
   ],
 
   // Effort scale shown after every set. Labels must stay exactly like this.

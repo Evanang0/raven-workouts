@@ -25,7 +25,7 @@ and keep the effort labels unchanged. Then bump `VERSION` in `sw.js`, commit and
 
 ## Kettlebells
 In the app: Settings → Kettlebells, e.g. `8, 12`. Kettlebells heavier than 6 kg become the next rungs
-after the 6 kg dumbbells. Until one is entered, the kettlebell deadlift uses 2 × 6 kg dumbbells.
+after the 6 kg dumbbells. Preset to 12, 16 and 20 kg.
 
 ## Install on her iPhone
 Safari → https://evanang0.github.io/raven-workouts/ → Share → Add to Home Screen (Open as Web App on) → Add.

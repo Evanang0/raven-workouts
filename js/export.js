@@ -51,10 +51,7 @@ export function sessionLog(s, sessions, settings) {
     return [`RAVEN — Bonus Bike — ${dow(s.date)} ${s.date}`, bikeLine(s), `Note: ${s.note?.trim() || '—'}`].join('\n');
   }
   const L = [`RAVEN — Session ${s.type} #${s.number} — ${dow(s.date)} ${s.date} — Phase ${s.phase}${dur}`];
-  L.push(
-    `Energy ${s.energy ? `${s.energy}/5` : '–'} · Sleep ${s.sleep || '–'} · ` +
-      `Warm-up ${tick(s.warmup, PROGRAM.warmup.length)} · Cool-down ${tick(s.cooldown, PROGRAM.cooldown.length)}`
-  );
+  L.push(`Warm-up ${tick(s.warmup, PROGRAM.warmup.length)} · Cool-down ${tick(s.cooldown, PROGRAM.cooldown.length)}`);
   for (const e of s.exercises) {
     const line = exerciseLine(s, e, sessions, settings);
     if (line) L.push(line);

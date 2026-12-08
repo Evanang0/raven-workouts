@@ -106,7 +106,7 @@ test('copy log format', () => {
   };
   const s = {
     id: 's', type: 'A', number: 7, phase: 2, date: '2026-12-22', startedAt: 0, finishedAt: 38 * 60000, status: 'done',
-    energy: 3, sleep: 'ok', warmup: [true, true, true, true], cooldown: [true, true, true], note: '',
+    energy: 3, sleep: 'ok', warmup: [true, true, true], cooldown: [true, true, true], note: '',
     exercises: [
       { id: 'glute_bridge', rung: 'BW', sets: [{ v: 15, effort: 2 }, { v: 15, effort: 2 }, { v: 14, effort: 3 }], symptoms: [] },
       { id: 'db_rdl', rung: '2×4kg', sets: [{ v: 12, effort: 2 }, { v: 12, effort: 2 }, { v: 12, effort: 2 }], symptoms: [] },
@@ -122,7 +122,7 @@ test('copy log format', () => {
   const txt = sessionLog(s, [prev, s], settings);
   const lines = txt.split('\n');
   assert.equal(lines[0], 'RAVEN — Session A #7 — Tue 2026-12-22 — Phase 2 — 38 min');
-  assert.equal(lines[1], 'Energy 3/5 · Sleep ok · Warm-up ✓ · Cool-down ✓');
+  assert.equal(lines[1], 'Warm-up ✓ · Cool-down ✓');
   assert.equal(lines[2], 'Glute Bridge — BW — 15/15/14 — Good/Good/Hard');
   assert.equal(lines[3], 'DB Romanian Deadlift — 2×4kg — 12/12/12 — Good/Good/Good → next: 2×6kg');
   assert.equal(lines[4], 'One-arm DB Row — 4kg — 12/12/11 per side — Good/Good/Hard');
@@ -133,4 +133,13 @@ test('copy log format', () => {
   assert.equal(lines[9], 'Flags: Dead Bug (Belly doming / bulging)');
   assert.equal(lines[10], 'Note: —');
   assert.match(allSinceLog([prev, s], settings, '2026-12-01'), /^Context: Raven, 33/);
+});
+
+test('warm-up and cool-down items all have how-to texts and pictures', async () => {
+  const { figureSVG } = await import('../js/figures.js');
+  for (const it of [...PROGRAM.warmup, ...PROGRAM.cooldown]) {
+    assert.ok(it.steps.length >= 3 && it.stopIf && it.video, it.name);
+    assert.match(figureSVG(it.fig), /<svg/, it.name);
+  }
+  assert.ok(!PROGRAM.warmup.some((x) => /bike/i.test(x.name)));
 });

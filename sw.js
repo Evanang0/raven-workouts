@@ -1,7 +1,7 @@
 // Offline cache. Bump VERSION every time you deploy changed files.
 // Cache names carry the app's prefix: Evan's app lives on the same website and must not lose its cache.
 const PREFIX = 'raven-';
-const VERSION = `${PREFIX}v1`;
+const VERSION = `${PREFIX}v2`;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/db.js', './js/util.js', './js/program.js', './js/progression.js',

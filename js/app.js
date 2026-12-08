@@ -7,10 +7,11 @@ import { figureSVG } from './figures.js';
 import { esc, today, addDays, weekStartOf, daysBetween, dow, md, sortKey, mmss } from './util.js';
 import { rest, sound, unlockAudio, bikePhases, PhaseTimer } from './timer.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const EFF = PROGRAM.effort;
+const KETTLEBELLS = [12, 16, 20]; // what we have at home
 const DEFAULT_SETTINGS = {
-  kettlebells: [], sound: true, autoRest: true, extraRest: 0, swaps: {},
+  kettlebells: KETTLEBELLS, sound: true, autoRest: true, extraRest: 0, swaps: {},
   lastBackup: null, safetySeen: false, reviewHidden: false,
 };
 const S = { settings: null, sessions: [], cur: null };
@@ -51,6 +52,7 @@ function flush() {
 // ---------- boot / routing ----------
 async function boot() {
   S.settings = { ...DEFAULT_SETTINGS, ...((await db.kvGet('settings')) || {}) };
+  if (!S.settings.kettlebells?.length) S.settings.kettlebells = KETTLEBELLS;
   sound.on = S.settings.sound;
   S.sessions = await db.allSessions();
   navigator.storage?.persist?.().catch(() => {});
@@ -75,7 +77,8 @@ const routeName = () => (location.hash || '#/').split('/')[1] || '';
 function route() {
   const [, name = '', arg] = (location.hash || '#/').split('/');
   const inFlow = name === 'go';
-  nav.hidden = inFlow || name === 'safety';
+  nav.hidden = inFlow;
+  document.body.classList.toggle('in-flow', inFlow);
   if (!inFlow) {
     flush();
     S.cur = null;
@@ -99,17 +102,11 @@ function safety() {
       That's normal and common, not a reason to stop training.</p>
       <p class="warn">Stop immediately and get medical advice for chest pain, dizziness or fainting, or unusual shortness of breath.</p>
     </section>
-    <button class="primary big" data-act="safetyok">Got it</button>`;
+    <button class="primary big" data-act="go" data-h="#/settings">Back to Settings</button>`;
 }
-ACT.safetyok = async () => {
-  S.settings.safetySeen = true;
-  await saveSettings();
-  go('#/');
-};
 
 // ---------- home ----------
 function home() {
-  if (!S.settings.safetySeen) return go('#/safety');
   const active = S.sessions.filter((s) => s.status === 'active').sort((a, b) => b.startedAt - a.startedAt)[0];
   const ab = doneAB(S.sessions);
   const type = nextType();
@@ -185,7 +182,7 @@ ACT.start = async (el) => {
   const ab = doneAB(S.sessions);
   const ses = {
     id: `r${Date.now().toString(36)}`, type, date: today(), startedAt: Date.now(), finishedAt: null, status: 'active',
-    number: null, phase: null, energy: null, sleep: null, warmup: [], cooldown: [], exercises: [], bike: null, note: '', step: 0,
+    number: null, phase: null, warmup: [], cooldown: [], exercises: [], bike: null, note: '', step: 0,
   };
   if (type !== 'bonus') {
     ses.number = ab.length + 1;
@@ -247,49 +244,40 @@ ACT.next = () => moveStep(1);
 ACT.prev = () => moveStep(-1);
 ACT.exitflow = () => go('#/');
 
+/** Checklist: tick box on the left, tap the name to open how-to (picture, steps, stop if, demo). */
 function checklist(items, ticks, act) {
   return `<div class="checklist">${items
-    .map((it, k) => `<button class="check-row ${ticks[k] ? 'on' : ''}" data-act="${act}" data-k="${k}">
-      <span class="box">${ticks[k] ? '✓' : ''}</span><span><b>${esc(it.name)}</b><small>${esc(it.detail)}</small></span></button>`)
+    .map((it, k) => `<div class="check-item ${ticks[k] ? 'on' : ''}">
+      <button class="box" data-act="${act}" data-k="${k}" aria-label="Done">${ticks[k] ? '✓' : ''}</button>
+      <details><summary><b>${esc(it.name)}</b><small>${esc(it.detail)} · how to</small></summary>
+        ${it.fig ? `<div class="pic">${figureSVG(it.fig)}</div>` : ''}
+        <ol>${it.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        <p class="stopif"><b>Stop if:</b> ${esc(it.stopIf)}</p>
+        ${demoLink(it.video)}
+      </details></div>`)
     .join('')}</div>`;
 }
 
 function warmupStep(s) {
-  return `<h1>Warm-up</h1><p class="muted">About 6 minutes. Tick each one when done.</p>
-    <section class="card">
-      <div class="q">Energy today <span class="muted small">(optional)</span></div>
-      <div class="pick5">${[1, 2, 3, 4, 5].map((n) => `<button class="${s.energy === n ? 'on' : ''}" data-act="energy" data-n="${n}">${n}</button>`).join('')}</div>
-      <div class="q">Sleep last night <span class="muted small">(optional)</span></div>
-      <div class="pick3">${['good', 'ok', 'bad'].map((v) => `<button class="${s.sleep === v ? 'on' : ''}" data-act="sleep" data-v="${v}">${v}</button>`).join('')}</div>
-    </section>
+  return `<h1>Warm-up</h1><p class="muted">About 5 minutes. Tap a name to see how it's done, tick it when done.</p>
     ${checklist(PROGRAM.warmup, s.warmup, 'tickwu')}`;
 }
 function cooldownStep(s) {
-  return `<h1>Cool-down</h1><p class="muted">Gentle stretches. Tick each one when done.</p>
+  return `<h1>Cool-down</h1><p class="muted">Gentle stretches. A mild pull is right; it should never hurt.</p>
     ${checklist(PROGRAM.cooldown, s.cooldown, 'tickcd')}
     <label class="lbl">Note on today (optional)</label>
     <textarea data-f="sesnote" placeholder="Anything worth telling Evan?">${esc(s.note)}</textarea>`;
 }
-ACT.energy = (el) => {
-  S.cur.energy = S.cur.energy === +el.dataset.n ? null : +el.dataset.n;
+// tick without re-rendering, so open how-to sections stay open
+function tick(el, list) {
+  const k = +el.dataset.k;
+  list[k] = !list[k];
+  el.textContent = list[k] ? '✓' : '';
+  el.closest('.check-item').classList.toggle('on', list[k]);
   saveCur();
-  rerender();
-};
-ACT.sleep = (el) => {
-  S.cur.sleep = S.cur.sleep === el.dataset.v ? null : el.dataset.v;
-  saveCur();
-  rerender();
-};
-ACT.tickwu = (el) => {
-  S.cur.warmup[+el.dataset.k] = !S.cur.warmup[+el.dataset.k];
-  saveCur();
-  rerender();
-};
-ACT.tickcd = (el) => {
-  S.cur.cooldown[+el.dataset.k] = !S.cur.cooldown[+el.dataset.k];
-  saveCur();
-  rerender();
-};
+}
+ACT.tickwu = (el) => tick(el, S.cur.warmup);
+ACT.tickcd = (el) => tick(el, S.cur.cooldown);
 
 function picHTML(id) {
   // A photo at img/<id>.jpg replaces the drawing once it exists.

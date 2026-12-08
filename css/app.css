@@ -44,6 +44,8 @@ html, body {
 }
 body { padding-top: env(safe-area-inset-top); }
 #view { max-width: 640px; margin: 0 auto; padding: 10px 16px calc(120px + env(safe-area-inset-bottom)); }
+/* in a session: room for the bottom buttons plus the rest timer, so it never covers the last field */
+body.in-flow #view { padding-bottom: calc(200px + env(safe-area-inset-bottom)); }
 [hidden] { display: none !important; }
 h1 { font-size: 28px; margin: 4px 0; line-height: 1.15; }
 h2 { font-size: 19px; margin: 0 0 6px; }
@@ -172,12 +174,28 @@ input[type="date"] { min-height: 46px; }
 .efforts { display: flex; flex-direction: column; gap: 8px; }
 .eff { justify-content: flex-start; gap: 12px; text-align: left; min-height: 58px; font-size: 16px; font-weight: 600; padding: 8px 14px; background: var(--card2); }
 .eff .em { font-size: 26px; }
-.eff.e2 { border: 2px solid var(--acc); }
 .alldone { text-align: center; font-weight: 700; color: var(--ok); padding: 12px; }
 .skipped { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .fields2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .fields2 label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
 .fields2 input { text-align: center; font-size: 20px; font-weight: 650; }
+
+.check-item { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.check-item.on { border-color: var(--ok); }
+.check-item .box { flex: 0 0 48px; min-height: 48px; padding: 0; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-weight: 800; font-size: 20px; }
+.check-item.on .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+.check-item details { flex: 1; min-width: 0; }
+.check-item summary { cursor: pointer; padding: 4px 0; list-style: none; }
+.check-item summary::-webkit-details-marker { display: none; }
+.check-item summary small { display: block; color: var(--acc); font-size: 14px; margin-top: 2px; }
+.check-item details[open] summary small { color: var(--muted); }
+.check-item ol { padding-left: 20px; margin: 6px 0; font-size: 15px; }
+.check-item li { margin: 4px 0; }
+.check-item .pic { margin: 8px 0; }
+.check-item .btn { width: 100%; margin-top: 4px; }
+.stopif { font-size: 15px; }
+.stopif b { color: var(--stop); }
+.fig.one { max-width: 260px; margin: 0 auto; }
 
 /* sheet (Something felt off) */
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; }
